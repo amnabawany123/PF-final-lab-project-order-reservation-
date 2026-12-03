@@ -1,19 +1,17 @@
 #include "common.h"
-
 #define STAFF_PASSWORD "admin123"
 
 void updateOrder(char phone[]);
 
-int readChoice() {
-    char line[20];
+#include <stdio.h>
+
+int readChoice()
+{
     int choice;
 
-    if (fgets(line, sizeof(line), stdin) == NULL) {
-        return -1;
-    }
-    if (sscanf(line, "%d", &choice) != 1) {
-        return -1;
-    }
+    printf("Enter choice: ");
+    scanf("%d", &choice);
+
     return choice;
 }
 

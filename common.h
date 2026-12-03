@@ -5,12 +5,12 @@
 #include <string.h>
 #include <stdlib.h>
 
-// ----- File names -----
+
 #define MENU_FILE      "menu.txt"
 #define CUSTOMER_FILE  "customers.txt"
 #define ORDER_FILE     "orders.txt"
 
-// ----- Structs -----
+
 typedef struct {
     int id;
     char name[40];
@@ -34,18 +34,17 @@ typedef struct {
     int status;
 } Order;
 
-// ----- Function prototypes -----
-// menu.c
+
 void displayMenu();
 FoodItem getFoodItem(int id);
 void suggestAlternative(int id);
 
-// order.c
+
 void reserveOrder(char phone[]);
 void viewMyOrders(char phone[]);
 void cancelOrder(char phone[]);
 
-// customer.c / admin.c
+
 void registerCustomer();
 int loginCustomer(char phone[]);
 void viewAllOrders();

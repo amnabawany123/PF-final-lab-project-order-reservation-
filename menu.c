@@ -16,52 +16,48 @@ void createDefaultMenu() {
     fclose(menuFile);
 }
 
-FILE *openMenuFile() {
+void makeSureMenuExists() {
     FILE *menuFile = fopen(MENU_FILE, "r");
     if (menuFile == NULL) {
         createDefaultMenu();
-        menuFile = fopen(MENU_FILE, "r");
+    } else {
+        fclose(menuFile);
     }
-    return menuFile;
-}
-
-int readFoodItem(FILE *menuFile, FoodItem *item) {
-    int result = fscanf(menuFile, " %d,%39[^,],%f,%d,%d",
-                        &item->id, item->name, &item->price,
-                        &item->available, &item->altId);
-    return result == 5;
 }
 
 void displayMenu() {
-    FILE *menuFile = openMenuFile();
+    FILE *fp;
     FoodItem item;
     int count = 0;
 
-    if (menuFile == NULL) {
-        printf("Error: menu file could not be opened.\n");
+    makeSureMenuExists();
+    fp = fopen(MENU_FILE, "r");
+
+    if (fp == NULL) {
+        printf("Menu file could not be opened.\n");
         return;
     }
 
-    printf("\n================ MENU ================\n");
-    printf("%-4s %-22s %-12s %s\n", "ID", "Item", "Price", "Status");
-    printf("--------------------------------------------------------\n");
+    printf("\n===== MENU =====\n");
 
-    while (readFoodItem(menuFile, &item)) {
-        printf("%-4d %-22s Rs.%-9.2f %s\n",
-               item.id, item.name, item.price,
-               item.available ? "Available" : "Not available");
+    while (fscanf(fp, "%d,%39[^,],%f,%d,%d", &item.id, item.name, &item.price, &item.available, &item.altId) == 5) {
+        printf("%d. %s - Rs.%.2f", item.id, item.name, item.price);
+        if (item.available == 1) {
+            printf(" (Available)\n");
+        } else {
+            printf(" (Not available)\n");
+        }
         count++;
     }
-    fclose(menuFile);
+    fclose(fp);
 
     if (count == 0) {
         printf("The menu is empty.\n");
     }
-    printf("========================================\n");
 }
 
 FoodItem getFoodItem(int id) {
-    FILE *menuFile = openMenuFile();
+    FILE *menuFile;
     FoodItem item;
     FoodItem notFound;
 
@@ -71,11 +67,16 @@ FoodItem getFoodItem(int id) {
     notFound.available = 0;
     notFound.altId = 0;
 
+    makeSureMenuExists();
+    menuFile = fopen(MENU_FILE, "r");
+
     if (menuFile == NULL) {
         return notFound;
     }
 
-    while (readFoodItem(menuFile, &item)) {
+    while (fscanf(menuFile, " %d,%39[^,],%f,%d,%d",
+                  &item.id, item.name, &item.price,
+                  &item.available, &item.altId) == 5) {
         if (item.id == id) {
             fclose(menuFile);
             return item;

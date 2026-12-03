@@ -2,60 +2,66 @@
 
 #define MAX_ORDERS 500
 
-static int parseOrderLine(char line[], Order *o)
-{
-    return sscanf(line, "%d|%14[^|]|%d|%d|%d|%d", &o->orderId, o->phone,
-                  &o->itemId, &o->qty, &o->arrivalMins, &o->status) == 6;
-}
-
-static int loadActiveOrders(Order orders[])
+int loadActiveOrders(Order orders[])
 {
     FILE *fp = fopen(ORDER_FILE, "r");
-    char line[200];
     Order o;
     int n = 0;
 
     if (fp == NULL)
         return 0;
-    while (n < MAX_ORDERS && fgets(line, sizeof(line), fp) != NULL)
-        if (parseOrderLine(line, &o) && o.status == 1)
-            orders[n++] = o;
+
+    while (n < MAX_ORDERS && fscanf(fp, "%d|%14[^|]|%d|%d|%d|%d", &o.orderId, o.phone,
+                                    &o.itemId, &o.qty, &o.arrivalMins, &o.status) == 6)
+    {
+        if (o.status == 1)
+        {
+            orders[n] = o;
+            n++;
+        }
+    }
     fclose(fp);
     return n;
 }
 
-static void getCustomerName(char phone[], char nameOut[])
+void getCustomerName(char phone[], char name[])
 {
     FILE *fp = fopen(CUSTOMER_FILE, "r");
-    char line[120], ph[15], nm[50];
+    char filePhone[15], fileName[50];
     int id;
 
-    strcpy(nameOut, "Unknown");
+    strcpy(name, "Unknown");
     if (fp == NULL)
         return;
-    while (fgets(line, sizeof(line), fp) != NULL)
-        if (sscanf(line, "%d|%14[^|]|%49[^\n]", &id, ph, nm) == 3 &&
-            strcmp(ph, phone) == 0)
+
+    while (fscanf(fp, "%d|%14[^|]|%49[^\n]", &id, filePhone, fileName) == 3)
+    {
+        if (strcmp(filePhone, phone) == 0)
         {
-            strcpy(nameOut, nm);
+            strcpy(name, fileName);
             break;
         }
+    }
     fclose(fp);
 }
 
-static void sortByArrival(Order orders[], int n)
+void sortByArrival(Order orders[], int n)
 {
     int i, j;
     Order temp;
 
     for (i = 0; i < n - 1; i++)
+    {
         for (j = 0; j < n - i - 1; j++)
+        {
             if (orders[j].arrivalMins > orders[j + 1].arrivalMins)
             {
                 temp = orders[j];
                 orders[j] = orders[j + 1];
                 orders[j + 1] = temp;
             }
+        }
+    }
 }
 
 void viewAllOrders()
@@ -77,11 +83,14 @@ void viewAllOrders()
     {
         getCustomerName(orders[i].phone, custName);
         item = getFoodItem(orders[i].itemId);
+
         printf("\nOrder %d | %02d:%02d | %s (%s)\n", orders[i].orderId,
                orders[i].arrivalMins / 60, orders[i].arrivalMins % 60,
                custName, orders[i].phone);
-        printf("%s x %d\n",
-               (item.id == orders[i].itemId) ? item.name : "Unknown item",
-               orders[i].qty);
+
+        if (item.id == orders[i].itemId)
+            printf("%s x %d\n", item.name, orders[i].qty);
+        else
+            printf("Unknown item x %d\n", orders[i].qty);
     }
 }
